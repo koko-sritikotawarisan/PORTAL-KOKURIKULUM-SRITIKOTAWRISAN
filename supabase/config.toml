@@ -1,0 +1,5 @@
+# Konfigurasi minimum Supabase CLI (untuk `supabase link` & `supabase functions deploy`)
+project_id = "skw-kokurikulum"
+
+[functions.admin-users]
+verify_jwt = true

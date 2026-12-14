@@ -1,0 +1,26 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html { -webkit-tap-highlight-color: transparent; background: #020805; }
+  body { @apply font-sans text-slate-800 antialiased; background: transparent; }
+  select { background-image: none; }
+  ::selection { background: rgba(195, 234, 47, .45); }
+  * { scrollbar-width: thin; scrollbar-color: rgba(195,234,47,.35) transparent; }
+}
+
+@layer components {
+  /* Panel kaca cerah — kandungan & jadual */
+  .glass {
+    @apply border border-white/60 bg-white/[0.85] shadow-card backdrop-blur-xl backdrop-saturate-150;
+  }
+  /* Panel kaca gelap — sidebar, header, hero */
+  .glass-dark {
+    @apply border border-white/10 bg-black/30 backdrop-blur-2xl backdrop-saturate-150;
+  }
+  /* Teks gradien bertenaga */
+  .text-energy {
+    @apply bg-gradient-to-r from-volt-300 via-volt-400 to-flame-400 bg-clip-text text-transparent;
+  }
+}
