@@ -2,11 +2,11 @@ import { jsPDF } from 'jspdf';
 import autoTable from 'jspdf-autotable';
 import {
   ASSIGNMENT_LABEL, ATTENDANCE_SHORT, CATEGORY_LABEL, LEVEL_LABEL, MONTHS_FULL, PAJSK_CATEGORIES,
-  PAJSK_STATUS_LABEL, REPORT_TYPE_LABEL, SCHOOL_NAME, MOTTO, ACH_TYPE_LABEL,
+  PAJSK_ASPECT_LABEL, REPORT_TYPE_LABEL, SCHOOL_NAME, MOTTO, ACH_TYPE_LABEL,
 } from './constants';
 import { formatDate, formatDateTime, formatTime, pct } from './utils';
 import type {
-  Achievement, ActivityReport, AttendanceStatus, PajskCriterion, PajskRecord, Session, Student,
+  Achievement, ActivityReport, AttendanceStatus, PajskRecord, PajskRumusan, PajskSummary, Session, Student,
   TeacherAssignment, Unit, UnitCategory,
 } from './types';
 import { blobToDataUrl } from './storage';
@@ -207,94 +207,140 @@ export async function activityReportPdf(opts: {
 }
 
 // ---------------------------------------------------------------------
-// 2. PAJSK INDIVIDU
+// 2. SLIP PAJSK INDIVIDU (susun atur ikut SLIP templat seragam PAJSK)
 // ---------------------------------------------------------------------
 export interface StudentPajskData {
   student: Pick<Student, 'full_name' | 'student_no'> & { classLabel: string };
   year: number;
   records: PajskRecord[];
-  criteria: PajskCriterion[];
+  rumusan: PajskRumusan | null;
+  summary: PajskSummary | null;
   memberships: { unit: string; category: UnitCategory; position: string }[];
-  attendance: { unit: string; pct: number | null; total: number }[];
   achievements: Achievement[];
 }
+
+const sc = (v: number | null | undefined) => (v === null || v === undefined ? '-' : Number(v).toFixed(Number(v) % 1 ? 2 : 0));
+const f2 = (v: number | null | undefined) => (v === null || v === undefined ? '-' : Number(v).toFixed(2));
 
 export async function pajskStudentPdf(d: StudentPajskData, doc?: jsPDF) {
   const created = !doc;
   let y: number;
+  const title = 'Pelaporan Pentaksiran Aktiviti Jasmani, Sukan & Kokurikulum';
   if (!doc) {
-    const n = await newDoc(`Laporan PAJSK Murid ${d.year}`, 'Pentaksiran Aktiviti Jasmani, Sukan dan Kokurikulum');
+    const n = await newDoc(title, `Tahun : ${d.year}`);
     doc = n.doc; y = n.y;
   } else {
     doc.addPage();
-    y = 20;
-    doc.setFont('helvetica', 'bold').setFontSize(12).setTextColor(...NAVY).text(`LAPORAN PAJSK ${d.year}`, 14, y);
-    y += 6;
+    y = 18;
+    doc.setFont('helvetica', 'bold').setFontSize(11).setTextColor(...NAVY).text(`${title.toUpperCase()} — ${d.year}`, 14, y);
+    y += 5;
   }
-  y = sectionTitle(doc, 'Maklumat Murid', y);
-  y = kvTable(doc, y, [
-    ['Nama Murid', d.student.full_name],
-    ['No. Pengenalan / ID', d.student.student_no],
-    ['Darjah & Kelas', d.student.classLabel],
-    ['Tahun Penilaian', String(d.year)],
-  ]);
-
-  y = sectionTitle(doc, 'Markah PAJSK (Komponen Rasmi)', y);
-  const crit = [...d.criteria].sort((a, b) => a.sort_order - b.sort_order);
-  const head = ['Komponen', 'Unit', ...crit.map((c) => `${c.label} (${c.max_mark})`), 'Jumlah', 'Gred', 'Status'];
-  const body = PAJSK_CATEGORIES.map((cat) => {
-    const r = d.records.find((x) => x.category === cat);
-    return [
-      CATEGORY_LABEL[cat], r?.co_curriculum_units?.name ?? '-',
-      ...crit.map((c) => (r?.criteria_marks?.[c.key] ?? '-') as string | number),
-      r?.total_mark ?? '-', r?.grade ?? '-', r ? PAJSK_STATUS_LABEL[r.status] : 'Belum direkod',
-    ];
-  });
   autoTable(doc, {
-    startY: y, head: [head], body, theme: 'grid',
-    headStyles: { fillColor: NAVY, fontSize: 7.5 }, styles: { fontSize: 8, cellPadding: 1.8 },
-    margin: { left: 14, right: 14 },
+    startY: y, theme: 'grid',
+    body: [
+      [{ content: 'Nama Murid', styles: { fontStyle: 'bold', fillColor: [244, 246, 250] } }, { content: d.student.full_name, colSpan: 3 }],
+      [{ content: 'Kelas', styles: { fontStyle: 'bold', fillColor: [244, 246, 250] } }, d.student.classLabel,
+       { content: 'No. KP / ID', styles: { fontStyle: 'bold', fillColor: [244, 246, 250] } }, d.student.student_no],
+    ],
+    styles: { fontSize: 8.5, cellPadding: 1.6, lineColor: [210, 215, 225] },
+    columnStyles: { 0: { cellWidth: 30 }, 2: { cellWidth: 26 } }, margin: { left: 14, right: 14 },
   });
   y = lastY(doc) + 3;
-  doc.setFontSize(7.5).setTextColor(...GREY);
-  doc.text(doc.splitTextToSize('Markah dan gred dipaparkan mengikut kriteria yang dikonfigurasi pentadbir berdasarkan garis panduan PAJSK KPM bagi tahun berkenaan. Hanya rekod berstatus "Disahkan" adalah muktamad.', 180), 14, y + 2);
-  y += 10;
 
-  y = sectionTitle(doc, 'Keahlian & Jawatan', y);
+  // Jadual aspek SP / KP / PBB
+  const rec = (c: Exclude<UnitCategory, 'mais'>) => d.records.find((r) => r.category === c);
+  const cols = PAJSK_CATEGORIES.map(rec);
+  const cell = (f: (r: PajskRecord) => string, s: (r: PajskRecord) => string) =>
+    cols.flatMap((r) => (r ? [f(r), s(r)] : ['-', '-']));
+  const body: (string | number)[][] = [
+    ['Jenis', ...cell((r) => [r.activity ?? r.co_curriculum_units?.name, r.aktiviti_tambahan].filter(Boolean).join(' / ') || '-', () => '')],
+    ['Jawatan', ...cell((r) => r.jawatan ?? '-', (r) => sc(r.skor_jawatan))],
+    ['Peringkat Pelibatan', ...cell((r) => [r.pelibatan_1, r.pelibatan_2].filter(Boolean).join(' / ') || '-', (r) => sc(r.skor_pelibatan))],
+    ['Komitmen', ...cell((r) => (r.komitmen ?? []).filter(Boolean).join(', ') || '-', (r) => sc(r.skor_komitmen))],
+    ['Khidmat Sumbangan', ...cell((r) => r.khidmat_sumbangan ?? '-', (r) => sc(r.skor_khidmat))],
+    ['Kehadiran', ...cell((r) => (r.kehadiran ? `${r.kehadiran} kali` : '-'), (r) => sc(r.skor_kehadiran))],
+    ['Tahap Pencapaian', ...cell((r) => [r.pencapaian_1, r.pencapaian_2].filter(Boolean).join(' / ') || '-', (r) => sc(r.skor_pencapaian))],
+    ['Jumlah Skor', ...cell((r) => `${sc(r.skor_mentah)} (${f2(r.total_mark)}%)`, () => '')],
+  ];
   autoTable(doc, {
-    startY: y, head: [['Komponen', 'Unit', 'Jawatan']], theme: 'striped',
-    body: d.memberships.length ? d.memberships.map((m) => [CATEGORY_LABEL[m.category], m.unit, m.position]) : [['-', '-', '-']],
-    headStyles: { fillColor: GOLD }, styles: { fontSize: 8.5 }, margin: { left: 14, right: 14 },
+    startY: y,
+    head: [['Aspek', ...PAJSK_CATEGORIES.flatMap((c) => [PAJSK_ASPECT_LABEL[c], 'Skor'])]],
+    body, theme: 'grid',
+    headStyles: { fillColor: NAVY, fontSize: 7.5, halign: 'center' },
+    styles: { fontSize: 7, cellPadding: 1.5, valign: 'middle' },
+    columnStyles: { 0: { cellWidth: 26, fontStyle: 'bold', fillColor: [244, 246, 250] }, 2: { cellWidth: 11, halign: 'center' }, 4: { cellWidth: 11, halign: 'center' }, 6: { cellWidth: 11, halign: 'center' } },
+    margin: { left: 14, right: 14 },
   });
   y = lastY(doc) + 4;
 
-  y = sectionTitle(doc, 'Rekod Kehadiran', y);
+  // Ekstra kurikulum
+  const ru = d.rumusan;
+  y = sectionTitle(doc, 'Ekstra Kurikulum (skor tertinggi diambil)', y);
   autoTable(doc, {
-    startY: y, head: [['Unit', 'Bil. Sesi', 'Peratus Kehadiran']], theme: 'striped',
-    body: d.attendance.length ? d.attendance.map((a) => [a.unit, a.total, pct(a.pct)]) : [['-', '-', '-']],
-    headStyles: { fillColor: GOLD }, styles: { fontSize: 8.5 }, margin: { left: 14, right: 14 },
+    startY: y, head: [['Perkara', 'Butiran', 'Skor']], theme: 'grid',
+    body: [
+      ['Perkhidmatan', ru?.perkhidmatan ?? '-', sc(ru?.skor_perkhidmatan)],
+      ['Anugerah Khas', ru?.anugerah_khas ?? '-', sc(ru?.skor_anugerah)],
+      ['Khidmat Masyarakat', ru?.khidmat_masyarakat ?? '-', sc(ru?.skor_masyarakat)],
+      ['Program NILAM', ru?.nilam ?? '-', sc(ru?.skor_nilam)],
+      ['TIMSS dan PISA', ru?.timss_pisa ?? '-', sc(ru?.skor_timss)],
+      ['Tugas-tugas Khas', ru?.tugas_khas ?? '-', sc(ru?.skor_tugas)],
+      [{ content: 'Skor Ekstra Kurikulum', styles: { fontStyle: 'bold' } }, '', { content: sc(ru?.skor_ekstra ?? 0), styles: { fontStyle: 'bold' } }],
+    ],
+    headStyles: { fillColor: GOLD, fontSize: 7.5, cellPadding: 1.2 }, styles: { fontSize: 7.5, cellPadding: 1.1 },
+    columnStyles: { 0: { cellWidth: 38, fontStyle: 'bold' }, 2: { cellWidth: 16, halign: 'center' } },
+    margin: { left: 14, right: 14 },
   });
   y = lastY(doc) + 4;
 
-  y = sectionTitle(doc, 'Penyertaan & Pencapaian', y);
-  autoTable(doc, {
-    startY: y, head: [['Tarikh', 'Acara / Pertandingan', 'Peringkat', 'Jenis', 'Keputusan']], theme: 'striped',
-    body: d.achievements.length
-      ? d.achievements.map((a) => [formatDate(a.event_date), a.event_name, LEVEL_LABEL[a.level], ACH_TYPE_LABEL[a.achievement_type].split(' ')[0], a.placement ?? '-'])
-      : [['-', 'Tiada rekod', '-', '-', '-']],
-    headStyles: { fillColor: GOLD }, styles: { fontSize: 8.5 }, margin: { left: 14, right: 14 },
-  });
-  y = lastY(doc) + 4;
+  // Rumusan
+  const sm = d.summary;
+  y = sectionTitle(doc, 'Rumusan', y);
+  if (sm) {
+    const L = (t: string) => ({ content: t, styles: { fontStyle: 'bold' as const, fillColor: [244, 246, 250] as [number, number, number] } });
+    autoTable(doc, {
+      startY: y, theme: 'grid',
+      body: [
+        [L('Kelab dan Persatuan'), f2(sm.markah_kp), L('CGPA Tahun Sebelum'), sm.cgpa_sebelum === null ? '-' : f2(sm.cgpa_sebelum)],
+        [L('Sukan dan Permainan'), f2(sm.markah_sp), L('GPA / CGPA Tahun Semasa'), `${f2(sm.gpa)}  /  ${f2(sm.markah_akhir)}%`],
+        [L('Pasukan Badan Beruniform'), f2(sm.markah_pbb), L('10% / Gred'), { content: `${f2(sm.sepuluh_peratus)}  /  ${sm.grade ?? '-'}`, styles: { fontStyle: 'bold' } }],
+        [L('Ekstra Kurikulum'), sc(sm.markah_ekstra), L('Pencapaian'), { content: sm.status_label ?? '-', styles: { fontStyle: 'bold' } }],
+        [L('Purata 2 Aspek Tertinggi'), f2(sm.purata_2_tertinggi), '', ''],
+      ],
+      styles: { fontSize: 8.5, cellPadding: 1.6, lineColor: [210, 215, 225] },
+      columnStyles: { 0: { cellWidth: 46 }, 1: { cellWidth: 30 }, 2: { cellWidth: 46 } }, margin: { left: 14, right: 14 },
+    });
+    y = lastY(doc) + 3;
+    if (sm.comment) {
+      y = ensureSpace(doc, y, 16);
+      doc.setFont('helvetica', 'bold').setFontSize(8.5).setTextColor(...NAVY).text('Ulasan:', 14, y + 3);
+      doc.setFont('helvetica', 'normal').setTextColor(40, 40, 40);
+      const lines = doc.splitTextToSize(sm.comment, 160);
+      doc.text(lines, 32, y + 3);
+      y += 5 + lines.length * 4;
+    }
+  } else {
+    doc.setFontSize(8.5).setTextColor(...GREY).text('Rumusan akan dipaparkan selepas semua markah disahkan oleh pihak sekolah.', 14, y + 3);
+    y += 8;
+  }
 
   const mais = d.memberships.filter((m) => m.category === 'mais');
   if (mais.length) {
-    y = sectionTitle(doc, 'Aktiviti Tambahan MAIS (bukan komponen markah rasmi PAJSK)', y);
+    y = sectionTitle(doc, 'Aktiviti Tambahan MAIS (bukan komponen markah PAJSK)', y + 2);
     y = kvTable(doc, y, mais.map((m) => [m.unit, m.position]));
   }
-  if (created) {
-    signatureBlock(doc, y + 2, { label: 'Guru Kelas:' }, { label: 'GPK Kokurikulum:' });
-    footer(doc);
+  if (d.achievements.length) {
+    y = sectionTitle(doc, 'Rekod Penyertaan & Pencapaian', y + 2);
+    autoTable(doc, {
+      startY: y, head: [['Tarikh', 'Acara / Pertandingan', 'Peringkat', 'Keputusan']], theme: 'striped',
+      body: d.achievements.map((a) => [formatDate(a.event_date), a.event_name, LEVEL_LABEL[a.level], a.placement ?? ACH_TYPE_LABEL[a.achievement_type]]),
+      headStyles: { fillColor: NAVY, fontSize: 8 }, styles: { fontSize: 7.5 }, margin: { left: 14, right: 14 },
+    });
+    y = lastY(doc) + 4;
   }
+  y = ensureSpace(doc, y, 10);
+  doc.setFont('helvetica', 'italic').setFontSize(7.5).setTextColor(...GREY).text('Ini cetakan komputer. Tidak perlu tandatangan.', 14, y + 4);
+  if (created) footer(doc);
   return doc;
 }
 
@@ -307,34 +353,36 @@ export async function pajskBulkStudentsPdf(list: StudentPajskData[]) {
 }
 
 // ---------------------------------------------------------------------
-// 3. PAJSK KELAS / SEKOLAH (ringkasan)
+// 3. RUMUSAN PAJSK KELAS / SEKOLAH (ikut lajur RUMUSAN templat)
 // ---------------------------------------------------------------------
 export interface PajskSummaryRow {
   name: string;
   studentNo: string;
   classLabel: string;
-  byCategory: Partial<Record<Exclude<UnitCategory, 'mais'>, { unit: string; total: number | null; grade: string | null; status: string }>>;
+  s: PajskSummary | null;
 }
 
 export async function pajskSummaryPdf(title: string, subtitle: string, rows: PajskSummaryRow[]) {
   const { doc, y } = await newDoc(title, subtitle, 'l');
-  const head = [['Bil', 'Nama Murid', 'ID', 'Kelas',
-    ...PAJSK_CATEGORIES.flatMap((c) => [`${CATEGORY_LABEL[c]}\nUnit`, 'Markah', 'Gred'])]];
-  const body = rows.map((r, i) => [
-    i + 1, r.name, r.studentNo, r.classLabel,
-    ...PAJSK_CATEGORIES.flatMap((c) => {
-      const v = r.byCategory[c];
-      return v ? [v.unit, v.total ?? '-', `${v.grade ?? '-'}${v.status === 'disahkan' ? '' : '*'}`] : ['-', '-', '-'];
-    }),
-  ]);
+  const head = [['Bil', 'Nama Murid', 'Kelas', 'CGPA Thn Sblm', 'Kelab & Persatuan', 'Sukan & Permainan', 'Badan Beruniform', 'Ekstra Kurikulum', 'Purata 2 Aspek Tertinggi', 'GPA', 'Markah Akhir / CGPA', '10%', 'Gred', 'Status']];
+  const body = rows.map((r, i) => {
+    const s = r.s;
+    return [i + 1, r.name, r.classLabel, s?.cgpa_sebelum === null || !s ? '-' : f2(s.cgpa_sebelum),
+      f2(s?.markah_kp), f2(s?.markah_sp), f2(s?.markah_pbb), sc(s?.markah_ekstra), f2(s?.purata_2_tertinggi), f2(s?.gpa),
+      f2(s?.markah_akhir), f2(s?.sepuluh_peratus), `${s?.grade ?? '-'}${s && !s.disahkan_penuh ? '*' : ''}`, s?.status_label ?? '-'];
+  });
   autoTable(doc, {
     startY: y, head, body, theme: 'grid',
-    headStyles: { fillColor: NAVY, fontSize: 7.5, halign: 'center' }, styles: { fontSize: 7.5, cellPadding: 1.4 },
-    margin: { left: 10, right: 10 },
+    headStyles: { fillColor: NAVY, fontSize: 7, halign: 'center', valign: 'middle' }, styles: { fontSize: 7, cellPadding: 1.3, halign: 'center' },
+    columnStyles: { 1: { halign: 'left', cellWidth: 58 } }, margin: { left: 8, right: 8 },
   });
   const yy = lastY(doc) + 5;
-  doc.setFontSize(7.5).setTextColor(...GREY).text('* Belum disahkan oleh pentadbir.', 10, yy);
-  signatureBlock(doc, yy + 4, { label: 'Disediakan oleh:' }, { label: 'Disahkan oleh (GPK Kokurikulum):' });
+  // Analisa ringkas bilangan gred
+  const count: Record<string, number> = {};
+  rows.forEach((r) => { const g = r.s?.grade ?? 'Tiada'; count[g] = (count[g] ?? 0) + 1; });
+  doc.setFontSize(8).setTextColor(40, 40, 40).text(`Analisa gred: ${Object.entries(count).sort().map(([g, n]) => `${g} = ${n}`).join('   ')}   (Jumlah murid: ${rows.length})`, 8, yy);
+  doc.setFontSize(7.5).setTextColor(...GREY).text('* Belum disahkan sepenuhnya oleh pentadbir.', 8, yy + 5);
+  signatureBlock(doc, yy + 9, { label: 'Disediakan oleh:' }, { label: 'Disahkan oleh (GPK Kokurikulum):' });
   footer(doc);
   return doc;
 }

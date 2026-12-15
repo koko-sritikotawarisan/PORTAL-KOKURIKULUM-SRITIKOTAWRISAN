@@ -1,6 +1,6 @@
 # Ujian
 
-## A. Ujian automatik pangkalan data & RLS (telah dijalankan — 43/43 LULUS)
+## A. Ujian automatik pangkalan data & RLS (telah dijalankan — 53/53 LULUS)
 
 `supabase/tests/run.sh` mencipta pangkalan data PostgreSQL 16 baharu, memuatkan stub minimum Supabase (auth/storage/peranan), menjalankan keempat-empat migrasi, kemudian menguji sebagai setiap peranan.
 
@@ -14,10 +14,16 @@ Keputusan:
 ```
 PASS  Peranan dari app_metadata: guru1 = teacher
 PASS  user_metadata role TIDAK memberi admin (hacker = parent)
-PASS  PAJSK jumlah dikira dari konfigurasi (45+40=85, gred A)
+PASS  PAJSK aspek ikut templat (95/110 = 86.36)
+PASS  Templat: KP 61.82, SP 64.55, PBB 60.00
+PASS  Templat: purata 2 tertinggi 63.19, GPA 73.19, CGPA 70.80, 10% 7.08, gred B KEPUJIAN
+PASS  Templat: tanpa CGPA sebelum, markah akhir = GPA
+PASS  Senarai pilihan templat dimuatkan (215 pilihan, 5 gred)
 PASS  Ibu bapa nampak 2 anak sendiri sahaja
 PASS  Ibu bapa TIDAK nampak murid lain (M003)
 PASS  Ibu bapa nampak PAJSK disahkan sahaja (1 rekod)
+PASS  Ibu bapa tidak nampak rumusan belum disahkan
+PASS  Ibu bapa tidak nampak markah akhir yang belum disahkan penuh
 PASS  Ibu bapa tidak nampak laporan guru
 PASS  Ibu bapa tidak nampak senarai guru
 PASS  Ibu bapa tidak nampak audit log
@@ -40,7 +46,9 @@ PASS  Guru boleh hantar laporan
 PASS  Laporan dihantar dikunci daripada guru
 PASS  Guru tidak boleh tulis laporan unit lain
 PASS  Guru tidak boleh mengesahkan PAJSK
-PASS  Markah melebihi maksimum kriteria ditolak
+PASS  Pilihan yang tiada dalam senarai templat ditolak
+PASS  Guru boleh input PAJSK unit sendiri (4 + 33.3 = 37.3 -> 33.91%)
+PASS  Guru tidak boleh mengesahkan rumusan/ekstra
 PASS  Storage: guru boleh tulis folder unit sendiri
 PASS  Storage: guru tidak boleh tulis unit lain
 PASS  Storage: laluan rosak ditolak
@@ -53,6 +61,8 @@ PASS  Pentadbir boleh betulkan sesi lama
 PASS  Pentadbir sahkan PAJSK (verified_by diisi)
 PASS  Pentadbir sahkan pautan ibu bapa
 PASS  Dashboard pentadbir berfungsi
+PASS  Rumusan tidak boleh disahkan sebelum semua aspek disahkan
+PASS  Ubah markah aspek -> rumusan kembali ke status disemak
 PASS  Audit log merekod tindakan
 PASS  Pengguna tanpa log masuk (anon) tiada akses
 ```
@@ -82,8 +92,10 @@ Cipta akaun ujian: 1 admin, 2 guru (unit berbeza), 2 ibu bapa (seorang disahkan,
 - [ ] Muat naik 2 gambar → Jana PDF → logo, maklumat, kehadiran, gambar, ruangan pengesahan GPK ada.
 - [ ] Hantar → guru tidak boleh ubah. Admin Kembalikan dengan ulasan → guru boleh ubah semula.
 
-**PAJSK**
-- [ ] Admin konfigurasi kriteria rasmi KPM → guru input markah → jumlah & gred dikira.
+**PAJSK (Templat Seragam)**
+- [ ] Tetapan & PAJSK memaparkan 215 pilihan dan 5 gred bagi 2027.
+- [ ] Isi SP/KP/PBB seorang murid sama seperti satu baris dalam Excel templat → markah aspek sama.
+- [ ] Isi Ekstra & CGPA tahun sebelum → Purata 2 tertinggi, GPA, Markah akhir, 10% dan Gred sama dengan tab RUMUSAN Excel.
 - [ ] Guru tidak nampak butang Sahkan; admin Sahkan Semua.
 - [ ] Import CSV templat → rekod masuk sebagai Draf.
 - [ ] PDF individu, kelas, sekolah dijana.

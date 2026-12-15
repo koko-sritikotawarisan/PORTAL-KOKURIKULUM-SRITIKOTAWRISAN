@@ -9,7 +9,7 @@ const TABLE_LABEL: Record<string, string> = {
   profiles: 'Akaun', teachers: 'Guru', students: 'Murid', classes: 'Kelas', parents: 'Ibu Bapa', parent_students: 'Pautan Anak',
   co_curriculum_units: 'Unit', teacher_assignments: 'Tugasan Guru', student_memberships: 'Keahlian', activity_sessions: 'Sesi',
   attendance_records: 'Kehadiran', activity_reports: 'Laporan', achievements: 'Pencapaian', pajsk_records: 'PAJSK',
-  pajsk_criteria: 'Kriteria PAJSK', pajsk_grade_bands: 'Gred PAJSK', documents: 'Dokumen', app_settings: 'Tetapan',
+  pajsk_options: 'Pilihan PAJSK', pajsk_rumusan: 'Rumusan PAJSK', pajsk_grade_bands: 'Gred PAJSK', documents: 'Dokumen', app_settings: 'Tetapan',
 };
 const ACTION_TONE: Record<string, 'green' | 'blue' | 'red' | 'gray'> = { INSERT: 'green', UPDATE: 'blue', DELETE: 'red' };
 const PAGE = 50;

@@ -47,7 +47,9 @@ supabase/
   migrations/0002_functions.sql   fungsi keselamatan, trigger, audit, view, RPC dashboard
   migrations/0003_rls.sql         polisi Row Level Security
   migrations/0004_storage.sql     bucket peribadi + polisi storage
-  SKW_FULL_SETUP.sql              gabungan 0001–0004 (tampal sekali dalam SQL Editor)
+  migrations/0005_pajsk_templat.sql PAJSK ikut templat seragam (pilihan, formula, rumusan)
+  SKW_FULL_SETUP.sql              gabungan 0001–0005 (projek baharu: tampal sekali dalam SQL Editor)
+  KEMASKINI_PAJSK_TEMPLAT.sql     kemas kini PAJSK untuk projek sedia ada
   first_admin.sql                 naik taraf akaun pertama kepada admin
   seed_unit_contoh.sql            (pilihan) contoh unit — ubah ikut sekolah
   functions/admin-users/index.ts  Edge Function pengurusan akaun
@@ -59,9 +61,22 @@ src/
   pages/      admin, units, attendance, reports, achievements, pajsk, parent, teacher, auth
 ```
 
-## Nota penting PAJSK
+## PAJSK — Templat Seragam
 
-Sistem **tidak mereka formula markah**. Pentadbir memasukkan kriteria, markah maksimum dan julat gred **tepat seperti garis panduan PAJSK rasmi KPM** bagi tahun berkenaan di *Tetapan & PAJSK*. Pangkalan data mengira jumlah (hasil tambah kriteria) dan memadankan gred mengikut konfigurasi itu. Jika belum dikonfigurasi, jumlah & gred dimasukkan secara manual. **MAIS diasingkan** dan tidak boleh direkod sebagai komponen markah rasmi (dikuatkuasa oleh `CHECK` dalam pangkalan data).
+Modul PAJSK mengikut **Templat Seragam PAJSK (Borang Pengisian Manual)**: senarai pilihan, markah dan formula diambil terus daripada templat tersebut.
+
+| Bahagian | Kiraan (sama seperti formula templat) |
+|---|---|
+| Aspek SP / KP / PBB | Jawatan + MAX(Pelibatan 1, 2) + MAX(Pencapaian 1, 2) + 4 Komitmen + Khidmat Sumbangan + Kehadiran (1–12) → **skor ÷ 110 × 100** |
+| Ekstra Kurikulum | Skor **tertinggi** antara Perkhidmatan, Anugerah Khas, Khidmat Masyarakat, NILAM, TIMSS & PISA, Tugas Khas |
+| Purata 2 Aspek Tertinggi | (tertinggi + kedua tertinggi) ÷ 2 |
+| GPA | Purata 2 aspek tertinggi + Ekstra kurikulum |
+| Markah Akhir / CGPA | GPA (jika tiada CGPA tahun sebelum), atau (GPA + CGPA sebelum) ÷ 2, maksimum 100 |
+| 10% · Gred · Status · Ulasan | Markah akhir ÷ 10 · A ≥80 Cemerlang · B ≥60 Kepujian · C ≥40 Baik · D ≥20 Kurang Memuaskan · E ≥1 Tidak Memuaskan |
+
+Semua 215 pilihan & markah serta julat gred disimpan dalam pangkalan data (`pajsk_options`, `pajsk_grade_bands`) dan boleh dikemas kini di **Tetapan & PAJSK** tanpa ubah kod. Pengiraan muktamad dibuat oleh pangkalan data (trigger + view `v_pajsk_rumusan`). Ibu bapa hanya melihat markah akhir selepas **semua** komponen disahkan. **MAIS** diasingkan dan tidak dikira.
+
+Projek yang sudah dipasang sebelum kemas kini ini: jalankan `supabase/KEMASKINI_PAJSK_TEMPLAT.sql` sekali di SQL Editor.
 
 ## Logo
 

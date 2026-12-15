@@ -6,7 +6,7 @@ import { Badge, Button, Card, CardHeader, EmptyState, PageHeader, Select, Spinne
 import { supabase, must, logAction } from '@/lib/supabase';
 import { useAuth } from '@/hooks/useAuth';
 import { useCurrentYear } from '@/hooks/useData';
-import { ATTENDANCE_LABEL, CATEGORY_LABEL, LEVEL_LABEL, PAJSK_CATEGORIES, ACH_TYPE_LABEL } from '@/lib/constants';
+import { ATTENDANCE_LABEL, CATEGORY_LABEL, LEVEL_LABEL, PAJSK_ASPECT_LABEL, PAJSK_CATEGORIES, ACH_TYPE_LABEL } from '@/lib/constants';
 import type { AttendanceStatus, DocumentRow, LinkStatus } from '@/lib/types';
 import { cn, formatDate, pct } from '@/lib/utils';
 import { fetchStudentPajskData } from '@/lib/pajskData';
@@ -137,18 +137,38 @@ export default function ParentPortal() {
               <div className="grid gap-6 xl:grid-cols-2">
                 <Card>
                   <CardHeader title="Laporan PAJSK" subtitle="Hanya markah yang telah disahkan oleh pihak sekolah dipaparkan" />
-                  <div className="divide-y divide-slate-100">
+                  <div className="divide-y divide-slate-900/[0.06]">
                     {PAJSK_CATEGORIES.map((c) => {
                       const r = data.data!.records.find((x) => x.category === c);
                       return (
-                        <div key={c} className="flex items-center justify-between px-5 py-3.5">
-                          <div><p className="font-semibold text-pitch-900">{CATEGORY_LABEL[c]}</p><p className="text-xs text-slate-500">{r?.co_curriculum_units?.name ?? '-'}{r?.position ? ` · ${r.position}` : ''}</p></div>
-                          {r ? <div className="text-right"><p className="font-display text-xl font-extrabold text-pitch-900">{r.total_mark ?? '-'}</p><Badge tone="gold">Gred {r.grade ?? '-'}</Badge></div>
+                        <div key={c} className="flex items-center justify-between px-5 py-3">
+                          <div><p className="font-semibold text-pitch-900">{PAJSK_ASPECT_LABEL[c]}</p><p className="text-xs text-slate-500">{r ? `${r.activity ?? r.co_curriculum_units?.name ?? '-'}${r.jawatan ? ` · ${r.jawatan}` : ''}` : '-'}</p></div>
+                          {r ? <p className="font-display text-xl font-extrabold italic text-pitch-900">{Number(r.total_mark ?? 0).toFixed(2)}%</p>
                             : <span className="text-xs text-slate-400">Belum disahkan</span>}
                         </div>
                       );
                     })}
+                    <div className="flex items-center justify-between px-5 py-3">
+                      <p className="font-semibold text-pitch-900">Ekstra Kurikulum</p>
+                      {data.data.rumusan ? <p className="font-display text-xl font-extrabold italic text-pitch-900">{Number(data.data.rumusan.skor_ekstra ?? 0)}</p> : <span className="text-xs text-slate-400">Belum disahkan</span>}
+                    </div>
                   </div>
+                  {data.data.summary ? (
+                    <div className="m-4 rounded-2xl bg-gradient-to-br from-pitch-800 to-pitch-950 p-5 text-white">
+                      <div className="flex flex-wrap items-end justify-between gap-3">
+                        <div>
+                          <p className="text-xs font-bold uppercase tracking-wide text-volt-300">Markah Akhir / CGPA {y}</p>
+                          <p className="font-display text-4xl font-extrabold italic">{Number(data.data.summary.markah_akhir).toFixed(2)}%</p>
+                          <p className="text-xs text-pitch-200">Purata 2 aspek tertinggi {Number(data.data.summary.purata_2_tertinggi).toFixed(2)} · GPA {Number(data.data.summary.gpa).toFixed(2)}{data.data.summary.cgpa_sebelum !== null ? ` · CGPA tahun sebelum ${Number(data.data.summary.cgpa_sebelum).toFixed(2)}` : ''}</p>
+                        </div>
+                        <div className="text-right">
+                          <p className="font-display text-5xl font-extrabold italic text-volt-300">{data.data.summary.grade ?? '-'}</p>
+                          <p className="text-sm font-bold">{data.data.summary.status_label}</p>
+                        </div>
+                      </div>
+                      {data.data.summary.comment && <p className="mt-3 border-t border-white/10 pt-3 text-sm text-pitch-100">{data.data.summary.comment}</p>}
+                    </div>
+                  ) : <p className="px-5 pb-4 text-xs text-slate-500">Rumusan markah akhir dan gred akan dipaparkan selepas semua komponen disahkan oleh pihak sekolah.</p>}
                 </Card>
                 <Card>
                   <CardHeader title="Keahlian Unit" />

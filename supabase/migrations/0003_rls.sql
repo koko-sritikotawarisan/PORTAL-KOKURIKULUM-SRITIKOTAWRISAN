@@ -26,6 +26,14 @@ alter table public.pajsk_records       enable row level security;
 alter table public.documents           enable row level security;
 alter table public.audit_logs          enable row level security;
 
+-- Kebenaran asas jadual untuk pengguna log masuk & server (RLS tetap menapis baris).
+-- Diperlukan untuk projek Supabase yang tidak memberi kebenaran automatik.
+grant usage on schema public to authenticated, service_role;
+grant select, insert, update, delete on all tables in schema public to authenticated;
+grant all on all tables in schema public to service_role;
+grant usage, select on all sequences in schema public to authenticated, service_role;
+grant execute on all functions in schema public to authenticated, service_role;
+
 -- Sekat sepenuhnya akses anon
 revoke all on all tables in schema public from anon;
 

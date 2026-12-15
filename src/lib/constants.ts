@@ -1,6 +1,6 @@
 import type {
   AchievementLevel, AchievementType, AssignmentRole, AttendanceStatus, LinkStatus,
-  PajskStatus, ReportStatus, ReportType, UnitCategory, DocumentType,
+  PajskGroup, PajskStatus, ReportStatus, ReportType, UnitCategory, DocumentType,
 } from './types';
 
 export const SCHOOL_NAME = 'SRITI Kota Warisan';
@@ -29,8 +29,8 @@ export const SLUG_CATEGORY: Record<string, UnitCategory> = Object.fromEntries(
   Object.entries(CATEGORY_SLUG).map(([k, v]) => [v, k as UnitCategory]),
 ) as Record<string, UnitCategory>;
 export const CATEGORIES = Object.keys(CATEGORY_LABEL) as UnitCategory[];
-/** Komponen rasmi PAJSK (MAIS diasingkan) */
-export const PAJSK_CATEGORIES: Exclude<UnitCategory, 'mais'>[] = ['beruniform', 'kelab_persatuan', 'sukan_permainan'];
+/** Aspek PAJSK mengikut susunan templat (SP, KP, PBB). MAIS diasingkan. */
+export const PAJSK_CATEGORIES: Exclude<UnitCategory, 'mais'>[] = ['sukan_permainan', 'kelab_persatuan', 'beruniform'];
 
 export const CATEGORY_COLOR: Record<UnitCategory, string> = {
   beruniform: '#0f5f3a',
@@ -90,6 +90,22 @@ export const LEVEL_LABEL: Record<AchievementLevel, string> = {
   kebangsaan: 'Kebangsaan', antarabangsa: 'Antarabangsa',
 };
 export const LEVELS = Object.keys(LEVEL_LABEL) as AchievementLevel[];
+
+/** Kod aspek seperti dalam templat seragam PAJSK */
+export const PAJSK_ASPECT_CODE: Record<Exclude<UnitCategory, 'mais'>, string> = {
+  sukan_permainan: 'SP', kelab_persatuan: 'KP', beruniform: 'PBB',
+};
+export const PAJSK_ASPECT_LABEL: Record<Exclude<UnitCategory, 'mais'>, string> = {
+  sukan_permainan: 'Sukan / Permainan', kelab_persatuan: 'Kelab / Persatuan', beruniform: 'Pasukan Badan Beruniform',
+};
+export const PAJSK_GROUP_LABEL: Record<PajskGroup, string> = {
+  jawatan: 'Jawatan', pelibatan: 'Pelibatan (Peringkat)', pencapaian: 'Tahap Pencapaian', komitmen: 'Komitmen',
+  khidmat_sumbangan: 'Khidmat Sumbangan di Peringkat Sekolah', kehadiran: 'Kehadiran (bilangan 1-12)',
+  perkhidmatan: 'Perkhidmatan', anugerah_khas: 'Anugerah Khas', khidmat_masyarakat: 'Khidmat Masyarakat',
+  nilam: 'Program NILAM', timss_pisa: 'TIMSS & PISA', tugas_khas: 'Tugas-tugas Khas',
+};
+export const PAJSK_ASPECT_GROUPS: PajskGroup[] = ['jawatan', 'pelibatan', 'pencapaian', 'komitmen', 'khidmat_sumbangan', 'kehadiran'];
+export const PAJSK_EXTRA_GROUPS: PajskGroup[] = ['perkhidmatan', 'anugerah_khas', 'khidmat_masyarakat', 'nilam', 'timss_pisa', 'tugas_khas'];
 
 export const PAJSK_STATUS_LABEL: Record<PajskStatus, string> = {
   draf: 'Draf', disemak: 'Dihantar untuk Pengesahan', disahkan: 'Disahkan',

@@ -157,14 +157,17 @@ export interface Achievement {
   co_curriculum_units?: Pick<Unit, 'id' | 'name' | 'category'> | null;
 }
 
-export interface PajskCriterion {
+export type PajskGroup =
+  | 'jawatan' | 'pelibatan' | 'pencapaian' | 'komitmen' | 'khidmat_sumbangan' | 'kehadiran'
+  | 'perkhidmatan' | 'anugerah_khas' | 'khidmat_masyarakat' | 'nilam' | 'timss_pisa' | 'tugas_khas';
+
+export interface PajskOption {
   id: string;
   academic_year: number;
-  key: string;
+  grp: PajskGroup;
   label: string;
-  max_mark: number;
+  score: number;
   sort_order: number;
-  reference: string | null;
 }
 
 export interface PajskGradeBand {
@@ -174,25 +177,86 @@ export interface PajskGradeBand {
   max_mark: number;
   grade: string;
   description: string | null;
+  status_label: string | null;
+  comment: string | null;
 }
 
+/** Rekod aspek (SP / KP / PBB) mengikut borang templat seragam PAJSK */
 export interface PajskRecord {
   id: string;
   student_id: string;
   academic_year: number;
   category: Exclude<UnitCategory, 'mais'>;
   unit_id: string | null;
-  attendance_pct: number | null;
-  position: string | null;
-  participation: string | null;
-  achievement_summary: string | null;
-  criteria_marks: Record<string, number | null>;
+  activity: string | null;
+  jawatan: string | null;
+  pelibatan_1: string | null;
+  pencapaian_1: string | null;
+  aktiviti_tambahan: string | null;
+  pelibatan_2: string | null;
+  pencapaian_2: string | null;
+  komitmen: string[];
+  khidmat_sumbangan: string | null;
+  kehadiran: number | null;
+  skor_jawatan: number | null;
+  skor_pelibatan: number | null;
+  skor_pencapaian: number | null;
+  skor_komitmen: number | null;
+  skor_khidmat: number | null;
+  skor_kehadiran: number | null;
+  skor_mentah: number | null;
   total_mark: number | null;
-  grade: string | null;
   status: PajskStatus;
   remarks: string | null;
   verified_at: string | null;
   co_curriculum_units?: Pick<Unit, 'id' | 'name'> | null;
+}
+
+/** Ekstra kurikulum + CGPA tahun sebelum */
+export interface PajskRumusan {
+  id: string;
+  student_id: string;
+  academic_year: number;
+  cgpa_sebelum: number | null;
+  perkhidmatan: string | null;
+  anugerah_khas: string | null;
+  khidmat_masyarakat: string | null;
+  nilam: string | null;
+  timss_pisa: string | null;
+  tugas_khas: string | null;
+  skor_perkhidmatan: number | null;
+  skor_anugerah: number | null;
+  skor_masyarakat: number | null;
+  skor_nilam: number | null;
+  skor_timss: number | null;
+  skor_tugas: number | null;
+  skor_ekstra: number | null;
+  remarks: string | null;
+  status: PajskStatus;
+  verified_at: string | null;
+}
+
+/** Baris view v_pajsk_rumusan (dikira oleh pangkalan data) */
+export interface PajskSummary {
+  student_id: string;
+  academic_year: number;
+  markah_kp: number;
+  markah_sp: number;
+  markah_pbb: number;
+  bil_aspek: number;
+  aspek_disahkan: boolean;
+  rumusan_id: string | null;
+  cgpa_sebelum: number | null;
+  markah_ekstra: number;
+  rumusan_status: PajskStatus | null;
+  purata_2_tertinggi: number;
+  gpa: number;
+  markah_akhir: number;
+  sepuluh_peratus: number;
+  grade: string | null;
+  status_label: string | null;
+  comment: string | null;
+  disahkan_penuh: boolean;
 }
 
 export interface DocumentRow {
