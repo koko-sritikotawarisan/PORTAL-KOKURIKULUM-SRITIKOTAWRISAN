@@ -17,7 +17,7 @@ const GREY: [number, number, number] = [100, 110, 125];
 
 let logoCache: string | null = null;
 
-/** Logo: guna public/logo.png jika ada, jika tidak tukar public/logo.svg kepada PNG. */
+/** Logo sekolah: public/logo.png */
 export async function loadLogo(): Promise<string | null> {
   if (logoCache) return logoCache;
   try {
@@ -27,19 +27,7 @@ export async function loadLogo(): Promise<string | null> {
       return logoCache;
     }
   } catch { /* abaikan */ }
-  try {
-    const svgText = await (await fetch('/logo.svg')).text();
-    const img = new Image();
-    img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svgText);
-    await img.decode();
-    const c = document.createElement('canvas');
-    c.width = 240; c.height = 280;
-    c.getContext('2d')!.drawImage(img, 0, 0, 240, 280);
-    logoCache = c.toDataURL('image/png');
-    return logoCache;
-  } catch {
-    return null;
-  }
+  return null;
 }
 
 function lastY(doc: jsPDF): number {
@@ -50,11 +38,11 @@ async function newDoc(title: string, subtitle?: string, orientation: 'p' | 'l' =
   const doc = new jsPDF({ orientation, unit: 'mm', format: 'a4' });
   const w = doc.internal.pageSize.getWidth();
   const logo = await loadLogo();
-  if (logo) doc.addImage(logo, 'PNG', 14, 10, 17, 20);
+  if (logo) doc.addImage(logo, 'PNG', 14, 10, 20, 20);
   doc.setFont('helvetica', 'bold').setFontSize(15).setTextColor(...NAVY);
-  doc.text(SCHOOL_NAME.toUpperCase(), 35, 17);
+  doc.text(SCHOOL_NAME.toUpperCase(), 38, 17);
   doc.setFont('helvetica', 'normal').setFontSize(9).setTextColor(...GREY);
-  doc.text(`Unit Kokurikulum  |  "${MOTTO}"`, 35, 22.5);
+  doc.text(`Sekolah Rendah Integrasi Teras Islam  |  Unit Kokurikulum  |  "${MOTTO}"`, 38, 22.5);
   doc.setDrawColor(...GOLD).setLineWidth(0.8).line(14, 33, w - 14, 33);
   doc.setFont('helvetica', 'bold').setFontSize(13).setTextColor(...NAVY);
   doc.text(title.toUpperCase(), w / 2, 42, { align: 'center' });
@@ -74,7 +62,7 @@ function footer(doc: jsPDF) {
   for (let i = 1; i <= pages; i++) {
     doc.setPage(i);
     doc.setFont('helvetica', 'normal').setFontSize(7.5).setTextColor(...GREY);
-    doc.text(`Dijana oleh SKW Co-Curriculum Dashboard pada ${formatDateTime(new Date().toISOString())}`, 14, h - 8);
+    doc.text(`Dijana oleh Sistem Kokurikulum SRITI Kota Warisan pada ${formatDateTime(new Date().toISOString())}`, 14, h - 8);
     doc.text(`Muka ${i} / ${pages}`, w - 14, h - 8, { align: 'right' });
   }
 }

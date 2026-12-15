@@ -4,7 +4,7 @@ import type {
 } from './types';
 
 export const SCHOOL_NAME = 'SRITI Kota Warisan';
-export const SYSTEM_NAME = 'SKW CO-CURRICULUM DASHBOARD 2027';
+export const SYSTEM_NAME = 'KOKURIKULUM SRITI KOTA WARISAN';
 export const MOTTO = 'Membina Generasi Murabbi';
 
 export const CATEGORY_LABEL: Record<UnitCategory, string> = {

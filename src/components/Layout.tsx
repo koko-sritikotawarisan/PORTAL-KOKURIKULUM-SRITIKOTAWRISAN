@@ -7,6 +7,7 @@ import {
 import { useAuth } from '@/hooks/useAuth';
 import { cn } from '@/lib/utils';
 import SportsBackdrop from './SportsBackdrop';
+import InstallApp from './InstallApp';
 import { MOTTO } from '@/lib/constants';
 
 interface NavItem { to: string; label: string; icon: ReactNode; end?: boolean }
@@ -71,10 +72,10 @@ const ROLE_LABEL = { admin: 'Super Admin / GPK Kokurikulum', teacher: 'Guru / Ju
 export function Brand({ compact }: { compact?: boolean }) {
   return (
     <div className="flex items-center gap-3">
-      <img src="/logo.svg" alt="Logo SRITI Kota Warisan" className={cn('drop-shadow-[0_0_12px_rgba(195,234,47,.45)]', compact ? 'h-9 w-8' : 'h-11 w-10')} />
+      <img src="/logo.png" alt="Logo SRITI" className={cn('rounded-full ring-2 ring-volt-300/40 drop-shadow-[0_0_14px_rgba(195,234,47,.45)]', compact ? 'h-9 w-9' : 'h-11 w-11')} />
       <div className="leading-tight">
-        <p className="whitespace-nowrap font-display text-[15.5px] font-extrabold italic tracking-wide text-white">SKW <span className="text-energy">CO-CURRICULUM</span></p>
-        <p className="text-[10.5px] font-semibold uppercase tracking-[0.22em] text-pitch-200">Dashboard 2027</p>
+        <p className="whitespace-nowrap font-display text-[17px] font-extrabold italic tracking-wide text-energy">KOKURIKULUM</p>
+        <p className="whitespace-nowrap text-[10.5px] font-bold uppercase tracking-[0.16em] text-white">SRITI Kota Warisan</p>
       </div>
     </div>
   );
@@ -87,7 +88,7 @@ export default function Layout() {
   const groups = profile?.role === 'admin' ? adminNav : profile?.role === 'teacher' ? teacherNav : parentNav;
 
   const sidebar = (
-    <div className="glass-dark flex h-full flex-col border-y-0 border-l-0 bg-black/40">
+    <div className="glass-dark flex h-full flex-col border-y-0 border-l-0 bg-black/40 pt-[env(safe-area-inset-top)]">
       <div className="flex items-center justify-between px-4 pb-3 pt-4">
         <Brand />
         <button className="rounded p-1 text-pitch-200 lg:hidden" onClick={() => setOpen(false)} aria-label="Tutup menu"><X className="h-5 w-5" /></button>
@@ -140,15 +141,18 @@ export default function Layout() {
         </div>
       )}
       <div className="lg:pl-64">
-        <header className="glass-dark sticky top-0 z-20 flex h-14 items-center justify-between border-x-0 border-t-0 px-4 lg:px-8">
+        <header className="glass-dark sticky top-0 z-20 flex h-14 items-center justify-between border-x-0 border-t-0 px-4 pt-[env(safe-area-inset-top)] [box-sizing:content-box] lg:px-8">
           <div className="flex items-center gap-3">
             <button className="rounded-md p-1.5 text-white hover:bg-white/10 lg:hidden" onClick={() => setOpen(true)} aria-label="Buka menu"><Menu className="h-5 w-5" /></button>
             <p className="text-sm font-semibold text-white">SRITI Kota Warisan</p>
             <span className="hidden text-sm italic text-volt-300 sm:inline">· {MOTTO}</span>
           </div>
-          <span className="hidden rounded-full border border-volt-300/40 bg-volt-300/10 px-3 py-1 text-xs font-semibold text-volt-200 sm:inline">
-            {profile ? ROLE_LABEL[profile.role] : ''}
-          </span>
+          <div className="flex items-center gap-2">
+            <InstallApp />
+            <span className="hidden rounded-full border border-volt-300/40 bg-volt-300/10 px-3 py-1 text-xs font-semibold text-volt-200 md:inline">
+              {profile ? ROLE_LABEL[profile.role] : ''}
+            </span>
+          </div>
         </header>
         <main className="mx-auto max-w-[1400px] px-4 py-6 lg:px-8 lg:py-8">
           <Outlet />

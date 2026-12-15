@@ -7,6 +7,7 @@ import { errorMessage } from '@/lib/supabase';
 import { homeFor } from '@/components/RequireRole';
 import { MOTTO, SCHOOL_NAME } from '@/lib/constants';
 import SportsBackdrop from '@/components/SportsBackdrop';
+import InstallApp from '@/components/InstallApp';
 
 export function AuthShell({ children }: { children: React.ReactNode }) {
   return (
@@ -14,7 +15,7 @@ export function AuthShell({ children }: { children: React.ReactNode }) {
       <SportsBackdrop />
       <div className="relative hidden flex-col justify-between p-12 text-white lg:flex">
         <div className="flex items-center gap-4">
-          <img src="/logo.svg" alt="" className="h-16 w-14 drop-shadow-[0_0_18px_rgba(195,234,47,.5)]" />
+          <img src="/logo.png" alt="Logo SRITI" className="h-20 w-20 rounded-full ring-2 ring-volt-300/50 drop-shadow-[0_0_22px_rgba(195,234,47,.55)]" />
           <div>
             <p className="text-sm font-bold uppercase tracking-[0.3em] text-volt-300">{SCHOOL_NAME}</p>
             <p className="text-xs text-pitch-100/70">Unit Kokurikulum</p>
@@ -23,7 +24,7 @@ export function AuthShell({ children }: { children: React.ReactNode }) {
         <div>
           <div className="mb-5 flex gap-1.5"><span className="h-2 w-16 -skew-x-12 rounded-sm bg-volt-400" /><span className="h-2 w-6 -skew-x-12 rounded-sm bg-flame-500" /><span className="h-2 w-3 -skew-x-12 rounded-sm bg-white/60" /></div>
           <h1 className="font-display text-6xl font-extrabold uppercase italic leading-[0.95] tracking-tight xl:text-7xl">
-            SKW<br /><span className="text-energy">Co-Curriculum</span><br />Dashboard <span className="text-flame-400">2027</span>
+            Kokurikulum<br /><span className="text-energy">SRITI Kota</span><br /><span className="text-flame-400">Warisan</span>
           </h1>
           <p className="mt-6 text-xl font-semibold italic text-pitch-100">“{MOTTO}”</p>
           <div className="mt-10 grid max-w-lg grid-cols-3 gap-3 text-sm font-semibold">
@@ -45,9 +46,9 @@ export function AuthShell({ children }: { children: React.ReactNode }) {
           <div className="h-1.5 w-full bg-gradient-to-r from-volt-400 via-volt-300 to-flame-500" />
           <div className="p-7 sm:p-9">
             <div className="mb-7 flex items-center gap-3 lg:hidden">
-              <img src="/logo.svg" alt="" className="h-12 w-11" />
+              <img src="/logo.png" alt="Logo SRITI" className="h-14 w-14 rounded-full" />
               <div>
-                <p className="font-display text-lg font-extrabold italic text-pitch-900">SKW CO-CURRICULUM</p>
+                <p className="font-display text-lg font-extrabold italic leading-tight text-pitch-900">KOKURIKULUM<br />SRITI KOTA WARISAN</p>
                 <p className="text-xs italic text-flame-600">{MOTTO}</p>
               </div>
             </div>
@@ -103,7 +104,8 @@ export default function Login() {
           <Link to="/lupa-kata-laluan" className="text-sm font-semibold text-pitch-600 hover:text-pitch-800">Lupa kata laluan?</Link>
         </div>
       </form>
-      <div className="mt-8 rounded-xl border border-flame-200 bg-flame-50/80 p-4 text-xs leading-relaxed text-flame-900">
+      <div className="mt-4"><InstallApp variant="login" /></div>
+      <div className="mt-4 rounded-xl border border-flame-200 bg-flame-50/80 p-4 text-xs leading-relaxed text-flame-900">
         <b>Ibu bapa:</b> akaun disediakan oleh pihak sekolah. Rekod anak hanya dipaparkan selepas pautan disahkan oleh pentadbir.
       </div>
     </AuthShell>

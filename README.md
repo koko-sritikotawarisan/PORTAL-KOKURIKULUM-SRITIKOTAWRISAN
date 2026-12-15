@@ -1,4 +1,4 @@
-# SKW CO-CURRICULUM DASHBOARD 2027
+# KOKURIKULUM SRITI KOTA WARISAN
 ### SRITI Kota Warisan — *Membina Generasi Murabbi*
 
 Sistem web pengurusan kokurikulum lengkap: log masuk sebenar, pangkalan data Supabase, kawalan akses mengikut peranan (RLS), kehadiran digital, laporan aktiviti automatik (PDF), modul PAJSK, Parent Portal, import/eksport data dan log audit.
@@ -78,6 +78,12 @@ Semua 215 pilihan & markah serta julat gred disimpan dalam pangkalan data (`pajs
 
 Projek yang sudah dipasang sebelum kemas kini ini: jalankan `supabase/KEMASKINI_PAJSK_TEMPLAT.sql` sekali di SQL Editor.
 
+## Aplikasi telefon (PWA)
+
+Portal boleh dipasang di telefon seperti aplikasi biasa: butang **Pasang Aplikasi** di bar atas / halaman log masuk.
+Android (Chrome): dialog pemasangan asli. iPhone (Safari): Kongsi → *Add to Home Screen*.
+Fail: `public/manifest.webmanifest`, `public/sw.js` (hanya halaman & aset disimpan; data Supabase tidak disimpan dalam cache), ikon `public/icon-*.png`.
+
 ## Logo
 
-`public/logo.svg` ialah logo sementara. Letakkan logo rasmi sebagai **`public/logo.png`** — PDF akan menggunakannya secara automatik. Untuk sidebar/log masuk, gantikan `public/logo.svg` (atau ubah rujukan `/logo.svg` kepada `/logo.png`).
+Logo rasmi SRITI digunakan di `public/logo.png` (sidebar, log masuk, PDF) dan ikon aplikasi `public/icon-*.png`, `apple-touch-icon.png`, `favicon.png`. Untuk menukar logo, gantikan fail-fail ini dengan saiz yang sama.

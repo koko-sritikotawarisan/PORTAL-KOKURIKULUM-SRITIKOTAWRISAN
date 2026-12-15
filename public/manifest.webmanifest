@@ -1,0 +1,25 @@
+{
+  "name": "KOKURIKULUM SRITI KOTA WARISAN",
+  "short_name": "Koko SRITI",
+  "description": "Kokurikulum SRITI Kota Warisan — Membina Generasi Murabbi",
+  "id": "/",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#04170f",
+  "theme_color": "#04170f",
+  "lang": "ms",
+  "categories": ["education", "productivity"],
+  "icons": [
+    { "src": "/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "/icon-maskable-192.png", "sizes": "192x192", "type": "image/png", "purpose": "maskable" },
+    { "src": "/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ],
+  "shortcuts": [
+    { "name": "Isi Kehadiran", "url": "/kehadiran", "icons": [{ "src": "/icon-192.png", "sizes": "192x192" }] },
+    { "name": "PAJSK", "url": "/pajsk", "icons": [{ "src": "/icon-192.png", "sizes": "192x192" }] },
+    { "name": "Parent Portal", "url": "/portal", "icons": [{ "src": "/icon-192.png", "sizes": "192x192" }] }
+  ]
+}
